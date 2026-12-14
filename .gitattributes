@@ -1,0 +1,32 @@
+# Files kept out of the public mirror (github.com/embracingearth-space/ai2fin-tax-mcp).
+# The mirror is produced with `git archive`, which honours export-ignore — so the
+# internal roadmap/gap notes and listing runbook never ship publicly.
+#
+# This list is a PUBLISHING BOUNDARY, not a tidiness preference: the mirror sync is
+# one-way and unreviewed (`git archive` | `git add -A`), so anything NOT listed here
+# becomes public the next time someone bumps a version. Add new internal-only docs
+# here in the same commit that creates them, and run `npm run check:mirror` before
+# syncing — it prints exactly which files a sync would newly publish.
+ARCHITECTURE.md export-ignore
+REGISTRY.md export-ignore
+LAUNCH.md export-ignore
+scripts/check-mirror-drift.mjs export-ignore
+
+# check-mirror-drift.mjs is mirror-maintenance tooling, so it stays internal alongside
+# REGISTRY.md, and is deliberately NOT wired into package.json `scripts` — a shared
+# package.json cannot list a command that only exists on one side of the sync.
+#
+# Deliberately NOT export-ignored, so the reasoning survives the next reader:
+#   test/        — shipped on purpose. `package.json`'s `test` script runs
+#                  `node --test test/`, so excluding it would publish a package.json
+#                  whose documented test command cannot run. Tests are also a
+#                  quality signal for directory listings that score public repos.
+#   glama.json   — must reach the MIRROR root; it is what claims the glama.ai
+#                  listing for an org-owned server.
+#   assets/      — logo-400.png is the 400x400 asset the Cline marketplace requires.
+#   llms-install.md — the one-click-installer convention; agents read it from the
+#                  mirror root.
+scripts/sync-mirror.mjs export-ignore
+# Internal ops: Cloudflare account setup, and an internal fact-audit table.
+DEPLOY.md export-ignore
+data/FACTS-VERIFICATION-2026-10-10.md export-ignore

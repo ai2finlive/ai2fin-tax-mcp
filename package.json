@@ -1,17 +1,16 @@
 {
-  "name": "2fin-tax-mcp",
-  "version": "0.6.0",
-  "description": "2Fin Tax MCP: free, no-auth GST/VAT, income, company and capital-gains tax tools for AI assistants, source-cited to each national tax authority. Hosted at taxmcp.ai2fin.com; this package is the stdio connector.",
-  "type": "module",
-  "bin": { "2fin-tax-mcp": "bin/stdio-proxy.mjs" },
-  "files": ["bin/"],
-  "engines": { "node": ">=18" },
+  "name": "ai2fin-tax-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "engines": { "node": ">=21" },
+  "description": "2Fin public Tax MCP — stateless Cloudflare Worker exposing GST/VAT + tax-rate tools over the Model Context Protocol.",
+  "comment": "No dependencies: the Worker is a single self-contained file (wrangler bundles src/index.ts directly), so the Cloudflare build's `npm ci` installs nothing and the dev tools are pulled on demand via npx. This keeps a lockfile trivially valid without vendoring wrangler's tree.",
   "scripts": {
-    "start": "node bin/stdio-proxy.mjs",
-    "test": "node --test test/proxy.test.mjs"
-  },
-  "keywords": ["mcp", "model-context-protocol", "tax", "gst", "vat", "income-tax", "capital-gains", "finance"],
-  "homepage": "https://taxmcp.ai2fin.com",
-  "repository": { "type": "git", "url": "git+https://github.com/ai2finlive/ai2fin-tax-mcp.git" },
-  "license": "MIT"
+    "dev": "npx wrangler dev",
+    "deploy": "npx wrangler deploy",
+    "bundle": "npx -p typescript@5 node scripts/bundle-worker.mjs",
+    "typecheck": "npx -p typescript@5 -p @cloudflare/workers-types tsc --noEmit",
+    "test": "npm run bundle && node --test \"test/*.test.mjs\"",
+    "health": "node scripts/pipeline-health.mjs"
+  }
 }

@@ -1,0 +1,49 @@
+# 2Fin public Tax MCP — Cloudflare Worker. embracingearth.space
+# Deploy: cd tax-mcp && npm install && npm run deploy
+# Then map a route (e.g. taxmcp.ai2fin.com) in the Cloudflare dashboard.
+#
+# NOTE: the Cloudflare build's "Root directory" must point at this folder, which
+# is `tax-mcp` (hyphenated) — a value of `/taxmcp` fails with "root directory not
+# found". `name` below must match the Worker service the build is attached to
+# ("taxmcp"); `wrangler deploy` deploys to THIS name.
+name = "taxmcp"
+main = "src/index.ts"
+compatibility_date = "2025-06-01"
+
+[observability]
+enabled = true
+
+# SCHEDULED HEALTH WATCH (src/watch.ts, `scheduled()` in src/index.ts).
+# The pipeline's freshness guards were GitHub Actions, and Actions have been
+# dead in the org since a billing lock in July 2026 — so the Worker now checks
+# the pipeline itself, daily at 03:17 UTC, and publishes the result at
+# GET /health/watch. The dashboard-attached build deploys these triggers from
+# this file; no dashboard clicking needed.
+[triggers]
+crons = ["17 3 * * *"]
+
+# Where the latest watch result lives. Create the namespace ONCE and paste its
+# id here (deploy fails until the id is real):
+#   cd tax-mcp && npx wrangler kv namespace create WATCH
+# Then the alert channel (optional — without it the watch only logs):
+#   npx wrangler secret put ALERT_WEBHOOK_URL      # Slack-compatible incoming webhook ({ text })
+#   npx wrangler secret put GITHUB_TOKEN           # optional: lifts the 60 req/hr anonymous limit
+# Uncomment once the namespace exists. Until then the watch still runs daily
+# and logs (Workers Logs), and GET /health/watch answers {"status":"never-run"};
+# a placeholder id here would make every deploy fail.
+# [[kv_namespaces]]
+# binding = "WATCH"
+# id = "<id printed by: npx wrangler kv namespace create WATCH>"
+
+# Abuse protection is via the Cloudflare dashboard (rate limiting + WAF), not
+# auth — this endpoint is intentionally public and stateless.
+
+# Landing-page analytics (the browser page only — MCP calls are never tracked).
+# This is PostHog's PUBLIC project token, the same one ai2fin.com already ships
+# in its page JS, so it is not a secret. Same project as the website and app, so
+# a visitor who moves on to ai2fin.com is one person. The Worker emits PostHog
+# only for visitors outside the opt-in regions (EU/EEA, UK, India, unknown) —
+# this page has no consent banner. Delete these two lines to turn it off.
+[vars]
+POSTHOG_KEY = "phc_1F9hv8YwrIb7mdAXxdZ0vJncwdXAk85qT82CcxwVIr4"
+POSTHOG_HOST = "https://us.i.posthog.com"

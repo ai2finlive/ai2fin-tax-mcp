@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.ai2fin/ai2fin-tax-mcp",
+  "title": "2Fin Tax: source-cited tax for your assistant",
+  "description": "Free, cited tax MCP: GST/VAT for 193 countries, US/CA sales tax, income tax 57, company 139, CGT 71.",
+  "version": "0.6.0",
+  "repository": {
+    "url": "https://github.com/ai2finlive/ai2fin-tax-mcp",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://taxmcp.ai2fin.com"
+    }
+  ]
+}
